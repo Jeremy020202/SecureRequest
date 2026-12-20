@@ -1,7 +1,7 @@
 # Check 1 — Propuesta y modelo de amenazas
 
 **Aplicación:** SecureRequest  
-**Integrantes:** Jeremy Sánchez, Melly Santo y Lucia Tapia  
+**Integrantes:** Jeremy Sánchez, Melly Santo, Lucia Tapia y Ricardo Rosales  
 **Asignatura:** Aplicaciones Seguras — Universidad Tecnológica de Panamá
 
 ## 1. Descripción de la aplicación

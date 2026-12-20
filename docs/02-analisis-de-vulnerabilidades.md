@@ -1,7 +1,7 @@
 # Check 2 — Análisis de vulnerabilidades
 
 **Aplicación:** SecureRequest  
-**Integrantes:** Jeremy Sánchez, Melly Santo y Lucia Tapia  
+**Integrantes:** Jeremy Sánchez, Melly Santo, Lucia Tapia y Ricardo Rosales  
 **Asignatura:** Aplicaciones Seguras — Universidad Tecnológica de Panamá
 
 ## 1. Alcance y metodología

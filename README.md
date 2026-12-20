@@ -4,13 +4,13 @@ Aplicación web para que los trabajadores de una empresa ficticia registren soli
 
 ## Integrantes
 
-Jeremy Sánchez, Melly Santo y Lucia Tapia.
+Jeremy Sánchez, Melly Santo, Lucia Tapia y Ricardo Rosales.
 
 ## Ejecutar en Windows con Docker Desktop
 
 Requisitos: Docker Desktop iniciado, Docker Compose, Python 3.12 y PowerShell. No se instala PostgreSQL directamente en Windows.
 
-1. Abre PowerShell en la carpeta que contiene `compose.yml`.
+1. Clona el [repositorio de SecureRequest](https://github.com/Jeremy020202/SecureRequest) con GitHub Desktop (File → Clone repository → URL), o abre la copia local si ya la tienes. Abre PowerShell en la carpeta que contiene `compose.yml`.
 2. Ejecuta:
 
    ```powershell
@@ -29,7 +29,7 @@ Requisitos: Docker Desktop iniciado, Docker Compose, Python 3.12 y PowerShell. N
    docker compose exec web python -m flask --app app:create_app create-user administrador --role admin
    ```
 
-   Escoge contraseñas distintas de 12 a 128 caracteres. No utilices credenciales personales. Si quieres probar el aislamiento de usuarios, crea una tercera cuenta:
+   Ejecuta estos comandos solo una vez por cuenta. Escoge contraseñas distintas de 12 a 128 caracteres. No utilices credenciales personales. Si quieres probar el aislamiento de usuarios, crea una tercera cuenta:
 
    ```powershell
    docker compose exec web python -m flask --app app:create_app create-user trabajador2 --role employee
@@ -46,6 +46,8 @@ Requisitos: Docker Desktop iniciado, Docker Compose, Python 3.12 y PowerShell. N
    ```powershell
    Invoke-RestMethod http://localhost:8000/health
    ```
+
+Cada equipo ejecuta su propia instancia de SecureRequest y su propia base PostgreSQL local. Las cuentas y las solicitudes no se comparten entre computadoras. En el futuro, al desplegar la aplicación en Render con una base de datos común, los usuarios podrán trabajar sobre la misma instancia según su rol.
 
 Para parar la aplicación sin eliminar los datos:
 
