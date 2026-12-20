@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Solicitud #{{ item.id }} · SecureRequest{% endblock %}
+{% block content %}
+<a class="text-link back" href="{{ url_for('web.dashboard') }}">← Volver a solicitudes</a>
+<div class="page-heading">
+  <div><div class="eyebrow">Solicitud #{{ item.id }}</div><h1>{{ item.title }}</h1></div>
+  <span class="status status-{{ item.status }}">{{ status_labels[item.status] }}</span>
+</div>
+<div class="detail-grid">
+  <section class="card">
+    <h2>Detalles del cambio</h2>
+    <dl class="metadata"><dt>Software</dt><dd>{{ item.system }}</dd><dt>Solicitante</dt><dd>{{ item.owner.username }}</dd><dt>Creada</dt><dd>{{ item.created_at|date }}</dd><dt>Actualizada</dt><dd>{{ item.updated_at|date }}</dd></dl>
+    <h3>Descripción</h3><p class="description">{{ item.description }}</p>
+    {% if g.user.role == 'employee' and item.status == 'pending' %}
+    <a class="btn btn-primary" href="{{ url_for('web.edit_request', request_id=item.id) }}">Editar solicitud</a>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Decisión</h2>
+    {% if item.status != 'pending' %}
+    <dl class="metadata"><dt>Revisada por</dt><dd>{{ item.reviewer.username }}</dd><dt>Fecha</dt><dd>{{ item.reviewed_at|date }}</dd></dl>
+    <h3>Observación</h3><p class="description">{{ item.observation }}</p>
+    {% elif g.user.role == 'admin' %}
+    <form method="post" action="{{ url_for('web.decide', request_id=item.id) }}">
+      {{ form.hidden_tag() }}
+      <label for="decision">Decisión</label>{{ form.decision() }}
+      <label for="observation">Observación</label>{{ form.observation(required=true, maxlength="500", placeholder="Explica el motivo de la decisión.") }}
+      {% for field in [form.decision, form.observation] %}{% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}{% endfor %}
+      <button class="btn btn-primary full" type="submit">Registrar decisión</button>
+    </form>
+    {% else %}<p class="muted">La solicitud se encuentra pendiente de revisión.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

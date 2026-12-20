@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · SecureRequest{% endblock %}
+{% block content %}
+<section class="login-layout">
+  <div class="login-intro">
+    <div class="intro-mark">SR</div>
+    <h1>Gestiona cambios de software con control.</h1>
+    <p>Registra solicitudes, consulta su estado y conserva un historial de decisiones de manera organizada.</p>
+    <div class="intro-note">Portal interno · Acceso autorizado</div>
+  </div>
+  <div class="card login-card">
+    <h2>Iniciar sesión</h2>
+    <p class="muted">Ingresa con tu cuenta asignada.</p>
+    {% if login_error %}<div class="error" role="alert">Usuario o contraseña incorrectos.</div>{% endif %}
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <label for="username">Usuario</label>
+      {{ form.username(autocomplete="username", maxlength="40", required=true) }}
+      <label for="password">Contraseña</label>
+      {{ form.password(autocomplete="current-password", maxlength="128", required=true) }}
+      <button type="submit" class="btn btn-primary full">Entrar</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

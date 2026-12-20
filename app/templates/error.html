@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · SecureRequest{% endblock %}
+{% block content %}
+<div class="card error-page">
+  <div class="error-code">{{ code }}</div><h1>{{ message }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('web.index') }}">Volver al inicio</a>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SecureRequest{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-mark" aria-hidden="true">SR</span> SecureRequest</a>
+    {% if g.user %}
+    <nav aria-label="Navegación principal">
+      <a href="{{ url_for('web.dashboard') }}">Solicitudes</a>
+      <span class="identity">{{ g.user.username }} · {{ 'Administrador' if g.user.role == 'admin' else 'Trabajador' }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline" type="submit">Cerrar sesión</button>
+      </form>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% for message in get_flashed_messages() %}
+  <div class="notice" role="status">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">SecureRequest · Proyecto académico UTP · Datos ficticios</footer>
+</body>
+</html>

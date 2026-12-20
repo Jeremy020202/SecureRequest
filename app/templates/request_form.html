@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if editing else 'Nueva' }} solicitud · SecureRequest{% endblock %}
+{% block content %}
+<a class="text-link back" href="{{ url_for('web.dashboard') }}">← Volver a solicitudes</a>
+<div class="page-heading"><div><h1>{{ 'Editar solicitud' if editing else 'Nueva solicitud' }}</h1><p class="muted">Describe el cambio de software que deseas solicitar.</p></div></div>
+<section class="card narrow">
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {% if form.errors %}<div class="error" role="alert">Revisa los campos indicados.</div>{% endif %}
+    {% for field in [form.title, form.system, form.description] %}
+      <label for="{{ field.id }}">{{ field.label.text }}</label>
+      {{ field(required=true, placeholder={'title':'Ej. Actualizar módulo de inventario','system':'Ej. Sistema de inventario','description':'Explica el cambio solicitado y su motivo.'}[field.name]) }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    <div class="actions"><button class="btn btn-primary" type="submit">Guardar solicitud</button><a class="btn btn-outline" href="{{ url_for('web.dashboard') }}">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}
