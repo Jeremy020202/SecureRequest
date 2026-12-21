@@ -46,6 +46,25 @@ También se ejecutó la aplicación mediante Docker Compose con PostgreSQL en la
 
 Durante el arranque se corrigió un error de permisos del socket de administración de Gunicorn, deshabilitando esa interfaz opcional sin elevar privilegios del contenedor. La aplicación inició posteriormente sin ese error.
 
+### Verificación manual del Check 3
+
+Además de las pruebas automatizadas, el equipo comprobó los controles directamente contra la aplicación local (Docker Compose con PostgreSQL) y revisó el código.
+
+| Control | Prueba realizada | Resultado |
+| --- | --- | --- |
+| Contraseñas con Argon2id | Consulta a la tabla `users` de la base `securerequest`, mostrando solo el inicio de `password_hash` | El hash empieza con `$argon2id$` |
+| Sesiones seguras | Revisión de la cookie `securerequest_session` en las herramientas del navegador | `HttpOnly` y `SameSite=Lax`; `Secure` desactivada solo en el perfil local (HTTP) |
+| Cierre de sesión | Reutilizar el valor anterior de la cookie después de cerrar sesión | La aplicación devuelve al inicio de sesión |
+| Control de acceso por objeto | Un segundo trabajador abre la solicitud de otro y su URL de edición cambiando el id | 404 en ambos casos |
+| Control de acceso por rol | Un trabajador intenta aprobar o rechazar desde la pantalla de la solicitud | No puede decidir; solo el administrador resuelve |
+| Protección CSRF | Enviar el formulario sin el campo `csrf_token` | 400 |
+| Límite de intentos | Intentos de inicio de sesión fallidos repetidos en menos de un minuto | 429 |
+| Validación y XSS | Entradas `' OR 1=1 --` y `<script>alert(1)</script>` en la solicitud, `trabajador' --` en el inicio de sesión e id inválido en la URL | Sin errores 500; el HTML se muestra como texto; el login falla con mensaje genérico; el id inválido devuelve 404 |
+| SQL parametrizado | Búsqueda de `text(`, `execute(` y sentencias SQL en `app/` | Sin SQL concatenado; todas las llamadas a `execute()` reciben expresiones de SQLAlchemy (`select`, `update`, `delete`, `insert`) |
+| Validación de longitud | Texto de 5000 caracteres en los campos de la solicitud | Se rechaza con un mensaje de validación, sin error 500 |
+| Modo debug | Búsqueda de `debug` en el código y revisión de las páginas de error | Debug desactivado; los errores no muestran detalles internos |
+| Secretos fuera del repositorio | `git ls-files` y búsqueda de claves escritas en el código | El archivo `.env` no está versionado y no hay secretos en el código |
+
 **Pendiente:** revisión final por el equipo y consolidación de las capturas en `docs/evidencias/`. La verificación de HTTPS y cookies Secure en producción, SonarQube, pipeline, despliegue y monitoreo corresponden a los siguientes checks.
 
 ## 4. Uso de IA
