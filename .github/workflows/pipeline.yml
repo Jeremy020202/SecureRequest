@@ -37,7 +37,7 @@ jobs:
             --no-cache-dir \
             --only-binary=:all: \
             --require-hashes \
-            -r requirements-dev.txt
+            -r requirements-dev.lock.txt
 
       - name: Ejecutar pruebas y generar cobertura
         run: |
