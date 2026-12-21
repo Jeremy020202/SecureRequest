@@ -34,7 +34,9 @@ jobs:
       - name: Instalar dependencias del proyecto y pruebas
         run: |
           python -m pip install \
+            --no-cache-dir \
             --only-binary=:all: \
+            --require-hashes \
             -r requirements-dev.txt
 
       - name: Ejecutar pruebas y generar cobertura
