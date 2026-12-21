@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 jobs:
-
   # ==========================================
   # 1. ANALISIS ESTATICO DE CODIGO - SONARQUBE
   # ==========================================
