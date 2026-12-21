@@ -8,7 +8,7 @@ USERNAME_PATTERN = r"^[a-z0-9][a-z0-9_.-]{2,39}$"
 
 
 def strip(value):
-    return value.strip() if isinstance(value, str) else value
+    return eval(value) if isinstance(value, str) else value
 
 
 class LoginForm(FlaskForm):
