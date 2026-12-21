@@ -1,4 +1,5 @@
 
+
 name: main
 
 on:
@@ -13,10 +14,10 @@ permissions:
 jobs:
 
   # ==========================================
-  # 1. PRUEBAS, COBERTURA Y ANALISIS SAST
+  # 1. ANALISIS SAST - SONARQUBE CLOUD
   # ==========================================
   sast:
-    name: Pruebas y analisis SAST - SonarQube Cloud
+    name: Analisis SAST - SonarQube Cloud
     runs-on: ubuntu-latest
 
     steps:
@@ -29,26 +30,12 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-          cache: "pip"
 
-      - name: Actualizar pip
-        run: python -m pip install --upgrade pip
-
-      - name: Instalar dependencias
+      - name: Instalar dependencias del proyecto y pruebas
         run: |
           python -m pip install \
-            "fastapi>=0.115,<1" \
-            "uvicorn>=0.34,<1" \
-            "httpx>=0.28,<1" \
-            "flask==3.1.3" \
-            "requests==2.33.0" \
-            "pandas==2.3.1" \
-            "Flask-SQLAlchemy>=3.1,<4" \
-            "Flask-WTF>=1.2,<2" \
-            "WTForms>=3.2,<4" \
-            "argon2-cffi>=23,<26" \
-            "pytest==9.2.0" \
-            "pytest-cov==7.1.0"
+            --only-binary=:all: \
+            -r requirements-dev.txt
 
       - name: Ejecutar pruebas y generar cobertura
         run: |
@@ -60,7 +47,7 @@ jobs:
       - name: Verificar informe de cobertura
         run: |
           test -f coverage.xml
-          ls -lh coverage.xml
+          echo "Informe coverage.xml generado correctamente"
 
       - name: Analizar codigo con SonarQube
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
@@ -106,11 +93,14 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar pip-audit
-        run: >-
-          python -m pip install --only-binary=:all: pip-audit==2.9.0
+        run: |
+          python -m pip install \
+            --only-binary=:all: \
+            pip-audit==2.9.0
 
       - name: Auditar dependencias
-        run: pip-audit -r requirements.txt
+        run: |
+          pip-audit -r requirements.txt
 
   # ==========================================
   # 4. CONSTRUCCION Y ESCANEO DE IMAGEN DOCKER
@@ -125,7 +115,8 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Construir imagen Docker
-        run: docker build --pull --no-cache -t app:${{ github.sha }} .
+        run: |
+          docker build --pull --no-cache -t app:${{ github.sha }} .
 
       - name: Escanear imagen con Trivy
         run: |
@@ -138,7 +129,8 @@ jobs:
             app:${{ github.sha }}
 
       - name: Guardar imagen Docker
-        run: docker save app:${{ github.sha }} -o imagen.tar
+        run: |
+          docker save app:${{ github.sha }} -o imagen.tar
 
       - name: Guardar imagen como artefacto
         uses: actions/upload-artifact@v4
@@ -149,13 +141,14 @@ jobs:
           if-no-files-found: error
 
   # ==========================================
-  # 5. PUBLICACION EN GITHUB CONTAINER REGISTRY
+  # 5. PUBLICAR IMAGEN EN GHCR Y DESPLEGAR
   # ==========================================
   publicar:
     name: Publicar imagen en GHCR
     needs: imagen
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+
     environment: production
 
     permissions:
@@ -170,16 +163,20 @@ jobs:
           path: .
 
       - name: Verificar artefacto
-        run: ls -lh imagen.tar
+        run: |
+          ls -lh imagen.tar
 
       - name: Definir nombre de imagen
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
 
       - name: Cargar imagen Docker
-        run: docker load -i imagen.tar
+        run: |
+          docker load -i imagen.tar
 
       - name: Etiquetar imagen
-        run: docker tag app:${{ github.sha }} "$IMAGE"
+        run: |
+          docker tag app:${{ github.sha }} "$IMAGE"
 
       - name: Iniciar sesion en GHCR
         uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef
@@ -189,7 +186,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publicar imagen
-        run: docker push "$IMAGE"
+        run: |
+          docker push "$IMAGE"
 
       - name: Generar SBOM
         uses: anchore/sbom-action@7b36ad622f042cab6f59a75c2ac24ccb256e9b45
