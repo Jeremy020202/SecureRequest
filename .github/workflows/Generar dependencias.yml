@@ -1,0 +1,49 @@
+
+name: Generar dependencias bloqueadas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generar-hashes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar pip-tools
+        run: python -m pip install pip-tools
+
+      - name: Generar requirements bloqueado
+        run: |
+          pip-compile \
+            --generate-hashes \
+            --pip-args="--only-binary=:all:" \
+            --output-file=requirements.lock.txt \
+            requirements.txt
+
+      - name: Generar requirements de desarrollo
+        run: |
+          pip-compile \
+            --generate-hashes \
+            --pip-args="--only-binary=:all:" \
+            --output-file=requirements-dev.lock.txt \
+            requirements-dev.txt
+
+      - name: Guardar archivos generados
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependencias-con-hashes
+          path: |
+            requirements.lock.txt
+            requirements-dev.lock.txt
+          retention-days: 7
