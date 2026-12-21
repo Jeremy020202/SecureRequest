@@ -1,7 +1,19 @@
 
+import pytest
 from werkzeug.datastructures import MultiDict
 
 from app.forms import LoginForm, RequestForm, DecisionForm
+
+
+@pytest.fixture(autouse=True)
+def form_context(app):
+    # Desactiva CSRF solo para estas pruebas unitarias.
+    # La protección CSRF se comprueba en test_security.py.
+    app.config["WTF_CSRF_ENABLED"] = False
+
+    # Flask-WTF necesita un contexto de solicitud.
+    with app.test_request_context("/"):
+        yield
 
 
 def test_login_acepta_usuario_valido(app):
