@@ -31,8 +31,7 @@ jobs:
           python -m pip install \
             --no-cache-dir \
             --only-binary=:all: \
-            --require-hashes \
-            pip-tools==7.5.0 \
+            "pip-tools==7.5.0" \
             --hash=sha256:69758e4e5a65f160e315d74db46246fdbb30d549f1ed0c4236d057122c9b0f18
 
       - name: Generar requirements bloqueado
