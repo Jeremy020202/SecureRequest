@@ -115,7 +115,7 @@ jobs:
   publicar:
     name: Publicar imagen en GHCR
     needs: imagen
-    if: github.event_name == 'push' && github.ref == 'refs/heads/pipeline-seguro'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
 
