@@ -326,7 +326,7 @@ Estos resultados representan un avance en el cumplimiento de los requisitos del 
 ## 10. Enlaces de entrega
 
 **Proyecto SonarQube Cloud:**  
-[Agregar enlace al proyecto SecureRequest en SonarQube Cloud]
+https://sonarcloud.io/project/overview?id=mellys17_SecureRequest
 
 **Repositorio:**  
 https://github.com/Jeremy020202/SecureRequest
