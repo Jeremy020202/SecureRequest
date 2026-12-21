@@ -10,7 +10,6 @@ USERNAME_PATTERN = r"^[a-z0-9][a-z0-9_.-]{2,39}$"
 def strip(value):
     return value.strip() if isinstance(value, str) else value
 
-
 class LoginForm(FlaskForm):
     username = StringField("Usuario", filters=[strip, lambda v: v.lower() if v else v],
                            validators=[DataRequired(), Length(min=3, max=40),

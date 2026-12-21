@@ -1,0 +1,110 @@
+
+name: Monitoreo
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  disponibilidad:
+    name: Comprobar disponibilidad
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: La aplicación responde
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "ERROR: Falta configurar APP_URL"
+            exit 1
+          fi
+
+          BASE_URL="${APP_URL%/}"
+
+          echo "Comprobando disponibilidad de la aplicación..."
+
+          if ! HTTP_CODE=$(curl -sS -L \
+            --max-time 60 \
+            --retry 4 \
+            --retry-delay 20 \
+            --retry-all-errors \
+            -o respuesta.json \
+            -w "%{http_code}" \
+            "$BASE_URL/health"); then
+            echo "ERROR: No fue posible conectar con la aplicación."
+            exit 1
+          fi
+
+          echo "Código HTTP: $HTTP_CODE"
+          cat respuesta.json
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "ERROR: La aplicación no respondió correctamente."
+            exit 1
+          fi
+
+          if ! grep -q '"status":"ok"' respuesta.json; then
+            echo "ERROR: Respuesta de salud incorrecta."
+            exit 1
+          fi
+
+          echo "Aplicación disponible correctamente."
+
+  cabeceras:
+    name: Comprobar cabeceras de seguridad
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cabeceras de seguridad presentes
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "ERROR: Falta configurar APP_URL"
+            exit 1
+          fi
+
+          BASE_URL="${APP_URL%/}"
+
+          H=$(curl -sS -L \
+            --max-time 60 \
+            --retry 4 \
+            --retry-delay 20 \
+            --retry-all-errors \
+            -D - -o /dev/null "$BASE_URL/")
+
+          falta=0
+
+          for c in content-security-policy x-content-type-options \
+                   x-frame-options strict-transport-security; do
+            if grep -qi "^$c:" <<< "$H"; then
+              echo "OK: $c"
+            else
+              echo "Falta: $c"
+              falta=1
+            fi
+          done
+
+          exit "$falta"
+
+  reescaneo:
+    name: Reescaneo de imagen en producción
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trivy sobre la imagen en producción
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:produccion"
+
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.57.1 image \
+            --exit-code 1 \
+            --severity CRITICAL,HIGH \
+            --ignore-unfixed "$IMAGE"
