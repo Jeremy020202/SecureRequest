@@ -1,20 +1,7 @@
-Flask==3.1.3
-Flask-SQLAlchemy==3.1.1
-Flask-WTF==1.3.0
-argon2-cffi==25.1.0
-psycopg[binary]==3.3.10
-gunicorn==27.0.1
-SQLAlchemy==2.1.10
-Werkzeug==3.1.9
-Jinja2==3.1.6
-# Dependencias transitivas fijadas para reproducibilidad del contenedor Linux.
-argon2-cffi-bindings==26.2.0
-blinker==1.9.0
-cffi==2.1.1
-click==8.5.1
-itsdangerous==2.2.0
-MarkupSafe==3.0.4
-packaging==26.4
-pycparser==3.12
-typing-extensions==4.16.0
-WTForms==3.3.2
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+httpx>=0.28,<1
+pytest>=8,<10
+flask==3.1.3
+requests==2.33.0
+pandas==2.3.1
