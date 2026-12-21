@@ -330,8 +330,3 @@ https://sonarcloud.io/project/overview?id=mellys17_SecureRequest
 
 **Repositorio:**  
 https://github.com/Jeremy020202/SecureRequest
-
-**Documento solicitado:**  
-`docs/04-sast.md`
-
-Cambios de presentación: organicé el documento con encabezados jerárquicos, tablas uniformes, bloques de código, resultados destacados y espacios para las capturas de evidencia. Conservé la información técnica original y diferencié la cobertura configurada de una cobertura porcentual efectivamente alcanzada.
