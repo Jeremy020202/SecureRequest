@@ -1,3 +1,4 @@
+
 name: main
 
 on:
@@ -12,10 +13,10 @@ permissions:
 jobs:
 
   # ==========================================
-  # 1. ANALISIS ESTATICO DE CODIGO - SONARQUBE
+  # 1. PRUEBAS, COBERTURA Y ANALISIS SAST
   # ==========================================
   sast:
-    name: Analisis SAST - SonarQube Cloud
+    name: Pruebas y analisis SAST - SonarQube Cloud
     runs-on: ubuntu-latest
 
     steps:
@@ -23,6 +24,43 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Actualizar pip
+        run: python -m pip install --upgrade pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install \
+            "fastapi>=0.115,<1" \
+            "uvicorn>=0.34,<1" \
+            "httpx>=0.28,<1" \
+            "flask==3.1.3" \
+            "requests==2.33.0" \
+            "pandas==2.3.1" \
+            "Flask-SQLAlchemy>=3.1,<4" \
+            "Flask-WTF>=1.2,<2" \
+            "WTForms>=3.2,<4" \
+            "argon2-cffi>=23,<26" \
+            "pytest==9.2.0" \
+            "pytest-cov==7.1.0"
+
+      - name: Ejecutar pruebas y generar cobertura
+        run: |
+          python -m pytest \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml
+
+      - name: Verificar informe de cobertura
+        run: |
+          test -f coverage.xml
+          ls -lh coverage.xml
 
       - name: Analizar codigo con SonarQube
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
@@ -69,7 +107,7 @@ jobs:
 
       - name: Instalar pip-audit
         run: >-
-           python -m pip install --only-binary=:all: pip-audit==2.9.0
+          python -m pip install --only-binary=:all: pip-audit==2.9.0
 
       - name: Auditar dependencias
         run: pip-audit -r requirements.txt
@@ -109,9 +147,10 @@ jobs:
           path: imagen.tar
           retention-days: 1
           if-no-files-found: error
-          
-  # 5. PUBLICACION EN GITHUB CONTAINER REGISTRY
 
+  # ==========================================
+  # 5. PUBLICACION EN GITHUB CONTAINER REGISTRY
+  # ==========================================
   publicar:
     name: Publicar imagen en GHCR
     needs: imagen
@@ -159,7 +198,6 @@ jobs:
           format: spdx-json
           artifact-name: sbom.spdx.json
 
-      
       - name: Desplegar en Render
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
@@ -174,7 +212,7 @@ jobs:
           curl --fail --silent --show-error \
             -X POST "${DEPLOY_HOOK}&imgURL=${IMG_URL}"
 
-      - name: Marcar la imagen en producción 
-        run: | 
-          docker tag "$IMAGE" "${IMAGE%:*}:produccion" 
-          docker push "${IMAGE%:*}:produccion" 
+      - name: Marcar la imagen en produccion
+        run: |
+          docker tag "$IMAGE" "${IMAGE%:*}:produccion"
+          docker push "${IMAGE%:*}:produccion"
